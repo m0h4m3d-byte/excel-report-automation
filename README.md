@@ -7,24 +7,64 @@
 <a id="arabic" name="arabic"></a>
 ## العربية
 
-PS D:\Coding\pyscout-main> cd D:\Coding\pyscout-main ; git add -A ; git commit -m "Rewrite the Arabic README in Modern Standard Arabic" ; git push
-On branch main
-nothing to commit, working tree clean
-Everything up-to-date
-PS D:\Coding\pyscout-main> cd D:\Coding\pyscout-main ; git add -A ; git commit -m "Rewrite the Arabic README in Modern Standard Arabic" ; git push
-warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
-[main 8da77b4] Rewrite the Arabic README in Modern Standard Arabic
- 1 file changed, 41 insertions(+), 39 deletions(-)
-Enumerating objects: 5, done.
-Counting objects: 100% (5/5), done.
-Delta compression using up to 8 threads
-Compressing objects: 100% (3/3), done.
-Writing objects: 100% (3/3), 2.06 KiB | 1.03 MiB/s, done.
-Total 3 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)
-remote: Resolving deltas: 100% (2/2), completed with 2 local objects.
-To https://github.com/m0h4m3d-byte/pyscout.git
-   fdd85f5..8da77b4  main -> main
-PS D:\Coding\pyscout-main> 
+سكربت واحد يأخذ ملف المبيعات الشهري كما يصل من الفروع، فوضويًا كما هو، ويُخرج منه تقرير إكسل جاهزًا: ورقة بيانات نظيفة، وورقة ملخص تضم المؤشرات والرسوم، وسجل يوضح بدقة ما تم تصحيحه وعدد الصفوف في كل خطوة.
+
+الفكرة أن هذا ليس تنظيفًا لمرة واحدة. السكربت نفسه يعمل على ملف الشهر القادم، فتحصل على التقرير في دقيقة بدلًا من تكرار العمل اليدوي كل شهر. تضبطه مرة واحدة على شكل ملفك، وبعد ذلك لا حاجة إلى أي تنظيف يدوي.
+
+### المشكلة التي يحلها
+
+ملف المبيعات يُرسل من أكثر من مصدر، وبعد شهور يصبح فيه:
+
+- صفوف مكررة: الفاتورة نفسها واردة مرتين، وأحيانًا مرة مكتوبة `INV-2026-1003` ومرة `inv-2026-1003`.
+- خلايا فارغة في المدينة والمندوب والكمية والسعر والحالة.
+- تواريخ بأربع صيغ مختلفة في العمود نفسه: `2026-02-14` و `14/02/2026` و `14 فبراير 2026` ورقم إكسل مثل `46086`.
+- أسماء عملاء مكتوبة بأشكال مختلفة: `شركة النور للتجارة` و `شركه النور للتجاره` و `النور للتجارة`.
+- أرقام مخزنة كنص: `1,250.00` و `"12 "` و `"١٨"` بالأرقام الهندية.
+- عمود الإجمالي فارغ في بعض الصفوف، وخاطئ في بعضها الآخر.
+
+يدويًا يستغرق ذلك ساعتين كل شهر، وفي النهاية يبقى الرقم غير مضمون. السكربت ينفذ الخطوات نفسها بالترتيب نفسه في كل مرة، ويخبرك بما فعله.
+
+### الملفات
+
+| الملف | الوصف |
+|---|---|
+| `sales_raw.xlsx` | ملف المبيعات الفوضوي (بيانات تجريبية). افتحه لترى المشكلة بنفسك. |
+| `clean_sales.py` | السكربت: يقرأ، وينظف، ويكتب التقرير. |
+| `sales_report.xlsx` | الناتج: `الملخص` + `البيانات النظيفة` + `سجل التغييرات`. |
+| `change_log.txt` | السجل نفسه كنص، مفيد إذا أردت إرسال التغييرات إلى أحد. |
+| `before.png` | صورة الملف الفوضوي قبل التنظيف. |
+| `after.png` | صورة ورقة الملخص بعد التنظيف. |
+| `after_tables.png` | صورة جداول أعلى العملاء والمنتجات وحالات الفواتير. |
+| `requirements.txt` | المكتبات المطلوبة. |
+
+### طريقة التشغيل
+
+```
+pip install -r requirements.txt
+python clean_sales.py
+```
+
+وبشكل افتراضي يقرأ `sales_raw.xlsx` ويكتب `sales_report.xlsx` و `change_log.txt` في المجلد نفسه. لاستخدام ملفات أخرى:
+
+```
+python clean_sales.py --input sales_2026_07.xlsx --output report_2026_07.xlsx --log log_2026_07.txt
+```
+
+مدة التشغيل على 100 صف: أقل من ثانية.
+
+### قبل وبعد
+
+قبل، الملف كما وصل:
+
+![ملف المبيعات قبل التنظيف](before.png)
+
+بعد، ورقة الملخص: المؤشرات، والمبيعات الشهرية، ورسمان.
+
+![ورقة الملخص بعد التنظيف](after.png)
+
+وجداول الملخص: أعلى العملاء، والمنتجات، وحالات الفواتير.
+
+![جداول أعلى العملاء والمنتجات والحالات](after_tables.png)
 
 ### ما تم تنفيذه في الملف التجريبي
 
